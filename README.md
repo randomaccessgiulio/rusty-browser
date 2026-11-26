@@ -70,37 +70,6 @@ L'installazione aggiunge Rusty Browser al menu applicazioni. Per rimuoverlo:
 sudo apt remove rusty-browser
 ```
 
-## Fedora, openSUSE, Arch e Manjaro
-
-Scarica il pacchetto della tua distribuzione dalla [release più recente](https://github.com/randomaccessgiulio/rusty-browser/releases/latest). Questi sono pacchetti indipendenti del progetto, non provengono dai repository ufficiali delle distribuzioni. La licenza del progetto è lasciata non specificata.
-
-### Fedora
-
-Per Fedora x86_64, scarica l'RPM `rusty-browser-0.2.8-1*.rpm` e installalo:
-
-```sh
-sudo dnf install ./rusty-browser-0.2.8-1*.rpm
-```
-
-### openSUSE Tumbleweed
-
-Per openSUSE Tumbleweed x86_64, scarica l'RPM `rusty-browser-0.2.8-1*.rpm` e installalo:
-
-```sh
-sudo zypper install ./rusty-browser-0.2.8-1*.rpm
-```
-
-Per creare l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie runtime GTK 3 e WebKitGTK 4.1 (`gtk3` e `webkit2gtk4.1` su Fedora; `libgtk-3-0` e `libwebkit2gtk-4_1-0` su Tumbleweed). Lo script in `packaging/rpm/` rileva le dipendenze runtime native tramite RPM.
-
-### Arch Linux e Manjaro
-
-Scarica il file `rusty-browser-0.2.8-1-x86_64.pkg.tar.zst` dalla release e installalo:
-
-```sh
-sudo pacman -U ./rusty-browser-0.2.8-1-x86_64.pkg.tar.zst
-```
-
-Per compilarlo dai sorgenti, installa `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1, poi esegui `makepkg -si` dalla cartella `packaging/arch`. La PKGBUILD scarica il tag della versione corrispondente. Dopo la pubblicazione, la pipeline GitHub costruisce gli RPM e il pacchetto Arch e li allega alla release.
 
 ## Avvio e uso
 
