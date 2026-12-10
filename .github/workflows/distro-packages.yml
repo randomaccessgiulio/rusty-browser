@@ -18,6 +18,27 @@ permissions:
   contents: read
 
 jobs:
+  debian-package:
+    name: Package (.deb on Debian 13)
+    runs-on: ubuntu-latest
+    container: debian:trixie-slim
+    steps:
+      - name: Install build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            cargo rustc gcc libwebkit2gtk-4.1-dev dpkg-dev curl git tar ca-certificates
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.source_ref }}
+      - name: Build Debian package
+        run: sh package-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: distro-deb-debian
+          path: dist/rusty-browser_[0-9]*_amd64.deb
+          if-no-files-found: error
+
   rpm-fedora:
     name: RPM (Fedora)
     runs-on: ubuntu-latest
@@ -79,7 +100,7 @@ jobs:
 
   attach-release-assets:
     name: Attach packages to GitHub release
-    needs: [rpm-fedora, rpm-opensuse, arch-package]
+    needs: [debian-package, rpm-fedora, rpm-opensuse, arch-package]
     runs-on: ubuntu-latest
     permissions:
       contents: write
