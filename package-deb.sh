@@ -3,7 +3,11 @@ set -eu
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 output_dir=$(dirname -- "$project_dir")
-package_version=0.2.8
+package_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$project_dir/Cargo.toml" | head -n 1)
+if [ -z "$package_version" ]; then
+    echo "Impossibile leggere la versione da Cargo.toml" >&2
+    exit 1
+fi
 architecture=$(dpkg --print-architecture)
 
 if [ "$architecture" != "amd64" ]; then
