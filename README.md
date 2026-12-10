@@ -38,7 +38,7 @@ Questa impostazione riguarda i dati locali di Rusty Browser: non può cancellare
 
 ### Per installare e usare il pacchetto
 
-- Ubuntu **26.10**, architettura **amd64** (Intel/AMD a 64 bit).
+- Debian **13** o Ubuntu **26.10**, architettura **amd64** (Intel/AMD a 64 bit).
 - Una sessione grafica Linux, X11 o Wayland.
 - `libwebkit2gtk-4.1-0` versione **2.34 o successiva**, che porta con sé GTK 3 e le altre librerie runtime richieste.
 - `curl`, usato solo dalla modalità testuale.
@@ -59,7 +59,7 @@ sudo apt update
 sudo apt install rustc cargo dpkg libwebkit2gtk-4.1-0 curl
 ```
 
-## Installazione
+## Debian e Ubuntu
 
 Scarica `rusty-browser_0.2.8_amd64.deb` dalla [pagina Releases](https://github.com/randomaccessgiulio/rusty-browser/releases/latest), poi esegui dalla cartella in cui hai salvato il file:
 
@@ -72,6 +72,8 @@ L'installazione aggiunge Rusty Browser al menu applicazioni. Per rimuoverlo:
 ```sh
 sudo apt remove rusty-browser
 ```
+
+La pipeline crea il pacchetto in Debian 13. Può essere installato anche su distribuzioni basate su Debian o Ubuntu quando è disponibile `libwebkit2gtk-4.1-0` versione 2.34 o successiva; il gestore pacchetti verifica e installa le dipendenze necessarie.
 
 ## Fedora, openSUSE, Arch e Manjaro
 
@@ -116,7 +118,7 @@ cd packaging/arch
 makepkg -si
 ```
 
-La PKGBUILD scarica il tag della versione corrispondente. Dopo la pubblicazione, la pipeline GitHub costruisce gli RPM e il pacchetto Arch e li allega alla release.
+La PKGBUILD scarica il tag della versione corrispondente. Dopo la pubblicazione, la pipeline GitHub costruisce il `.deb` su Debian 13, gli RPM e il pacchetto Arch, poi li allega alla release.
 
 ## Avvio e uso
 
