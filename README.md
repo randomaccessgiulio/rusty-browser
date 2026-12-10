@@ -71,6 +71,42 @@ sudo apt remove rusty-browser
 ```
 
 
+## Fedora, openSUSE, Arch e Manjaro
+
+Scarica l'installer della tua distribuzione dalla [release più recente](https://github.com/randomaccessgiulio/rusty-browser/releases/latest). Sono pacchetti distribuiti direttamente dal progetto, non dai repository ufficiali delle distribuzioni. La licenza del progetto resta non specificata.
+
+### Fedora
+
+Per Fedora x86_64, scarica l'RPM della release e installalo:
+
+```sh
+sudo dnf install ./rusty-browser-0.2.8-1.fc*.x86_64.rpm
+```
+
+Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie GTK 3 e WebKitGTK 4.1 (`gtk3`, `webkit2gtk4.1`).
+
+### openSUSE Tumbleweed
+
+Per openSUSE Tumbleweed x86_64, scarica e installa:
+
+```sh
+sudo zypper install ./rusty-browser-0.2.8-1.x86_64.rpm
+```
+
+Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build`, `libgtk-3-0` e `libwebkit2gtk-4_1-0`.
+
+### Arch Linux e Manjaro
+
+Scarica il pacchetto e installalo con pacman:
+
+```sh
+sudo pacman -U ./rusty-browser-0.2.8-1-x86_64.pkg.tar.zst
+```
+
+Per costruirlo dai sorgenti servono `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1; dalla cartella `packaging/arch` esegui `makepkg -si`.
+
+Dopo la pubblicazione, la pipeline compila gli RPM e il pacchetto Arch e li allega alla release.
+
 ## Avvio e uso
 
 Avvia ** A Rusty Browser** dal menu applicazioni. Scrivi un indirizzo completo, oppure una ricerca, nella barra superiore e premi Invio o **Vai**. Usa le frecce per la cronologia e il simbolo di ricarica per aggiornare la pagina; passa il puntatore sui pulsanti per leggerne le etichette.
