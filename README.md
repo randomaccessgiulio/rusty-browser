@@ -24,6 +24,9 @@ A Rusty Browser è una piccola applicazione per Linux con una barra degli indiri
 - Impostazioni WebKitGTK orientate a contenere l'uso di memoria: budget di pressione memoria da 512 MB per processo web, cache delle pagine e WebGL disattivati; accelerazione hardware usata solo quando richiesta dal sito.
 - Codice Rust e pacchetto Debian riproducibile con lo script incluso.
 
+La release 0.2.3 aveva disattivato completamente l'accelerazione hardware per ridurre la RAM, ma questo poteva impedire la visualizzazione di alcuni video. Dalla 0.2.4 WebKitGTK può attivarla quando la pagina ne ha bisogno. La 0.2.5 aggiunge una soglia di pressione memoria da 512 MB per ciascun processo web; WebKit prova a liberare memoria non essenziale quando serve. La 0.2.6 usa un profilo temporaneo che non conserva cookie, accessi, archiviazione dei siti o cache dopo la chiusura; i download vengono annullati per evitare di salvare file. La 0.2.7 aggiunge la scelta del tema dell'interfaccia. La 0.2.8 introduce ricette di pacchettizzazione per altre distribuzioni. La soglia RAM resta una richiesta di recupero, non un tetto rigido. Cache delle pagine e WebGL restano disattivati; i siti 3D basati su WebGL hanno funzioni limitate.
+
+Il selettore **Sistema / Chiaro / Scuro** si trova nella barra superiore. **Sistema** usa il tema GTK attivo sul desktop; la scelta manuale cambia solo l'interfaccia di Rusty Browser, non i colori delle pagine visitate. La scelta vale per la sessione corrente e non viene salvata.
 
 ## Privacy e dati locali
 
@@ -70,55 +73,50 @@ L'installazione aggiunge Rusty Browser al menu applicazioni. Per rimuoverlo:
 sudo apt remove rusty-browser
 ```
 
-
 ## Fedora, openSUSE, Arch e Manjaro
 
-Scarica l'installer della tua distribuzione dalla [release più recente](https://github.com/randomaccessgiulio/rusty-browser/releases/latest). Sono pacchetti distribuiti direttamente dal progetto, non dai repository ufficiali delle distribuzioni. La licenza del progetto resta non specificata.
+Scarica il pacchetto della tua distribuzione dalla [release più recente](https://github.com/randomaccessgiulio/rusty-browser/releases/latest). Questi sono pacchetti indipendenti del progetto, non provengono dai repository ufficiali delle distribuzioni. La licenza del progetto è lasciata non specificata.
 
 ### Fedora
 
-Per Fedora x86_64, scarica l'RPM della release e installalo:
+Per Fedora x86_64, scarica l'RPM `rusty-browser-0.2.8-1.fc*.x86_64.rpm` e installalo:
 
 ```sh
 sudo dnf install ./rusty-browser-0.2.8-1.fc*.x86_64.rpm
 ```
 
-Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie GTK 3 e WebKitGTK 4.1 (`gtk3`, `webkit2gtk4.1`). Dalla cartella principale del progetto:
-
-```sh
-./packaging/rpm/build-rpm.sh
-```
-
 ### openSUSE Tumbleweed
 
-Per openSUSE Tumbleweed x86_64, scarica e installa:
+Per openSUSE Tumbleweed x86_64, scarica l'RPM `rusty-browser-0.2.8-1.x86_64.rpm` e installalo:
 
 ```sh
 sudo zypper install ./rusty-browser-0.2.8-1.x86_64.rpm
 ```
 
-Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build`, `libgtk-3-0` e `libwebkit2gtk-4_1-0`. Dalla cartella principale del progetto:
+Per creare l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie runtime GTK 3 e WebKitGTK 4.1 (`gtk3`, `webkit2gtk4.1` su Fedora). Dalla cartella principale del progetto:
 
 ```sh
 ./packaging/rpm/build-rpm.sh
 ```
 
+Lo script rileva le dipendenze runtime native tramite RPM. Su Tumbleweed usa `libgtk-3-0` e `libwebkit2gtk-4_1-0`.
+
 ### Arch Linux e Manjaro
 
-Scarica il pacchetto e installalo con pacman:
+Scarica il file `rusty-browser-0.2.8-1-x86_64.pkg.tar.zst` dalla release e installalo:
 
 ```sh
 sudo pacman -U ./rusty-browser-0.2.8-1-x86_64.pkg.tar.zst
 ```
 
-Per costruirlo dai sorgenti servono `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1. Dalla cartella del progetto esegui:
+Per compilarlo dai sorgenti servono `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1. Dalla cartella del progetto esegui:
 
 ```sh
 cd packaging/arch
 makepkg -si
 ```
 
-Dopo la pubblicazione, la pipeline compila gli RPM e il pacchetto Arch e li allega alla release.
+La PKGBUILD scarica il tag della versione corrispondente. Dopo la pubblicazione, la pipeline GitHub costruisce gli RPM e il pacchetto Arch e li allega alla release.
 
 ## Avvio e uso
 
