@@ -83,7 +83,11 @@ Per Fedora x86_64, scarica l'RPM della release e installalo:
 sudo dnf install ./rusty-browser-0.2.8-1.fc*.x86_64.rpm
 ```
 
-Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie GTK 3 e WebKitGTK 4.1 (`gtk3`, `webkit2gtk4.1`).
+Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build` e le librerie GTK 3 e WebKitGTK 4.1 (`gtk3`, `webkit2gtk4.1`). Dalla cartella principale del progetto:
+
+```sh
+./packaging/rpm/build-rpm.sh
+```
 
 ### openSUSE Tumbleweed
 
@@ -93,7 +97,11 @@ Per openSUSE Tumbleweed x86_64, scarica e installa:
 sudo zypper install ./rusty-browser-0.2.8-1.x86_64.rpm
 ```
 
-Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build`, `libgtk-3-0` e `libwebkit2gtk-4_1-0`.
+Per costruire l'RPM dai sorgenti servono Rust/Cargo, `gcc`, `rpm-build`, `libgtk-3-0` e `libwebkit2gtk-4_1-0`. Dalla cartella principale del progetto:
+
+```sh
+./packaging/rpm/build-rpm.sh
+```
 
 ### Arch Linux e Manjaro
 
@@ -103,7 +111,12 @@ Scarica il pacchetto e installalo con pacman:
 sudo pacman -U ./rusty-browser-0.2.8-1-x86_64.pkg.tar.zst
 ```
 
-Per costruirlo dai sorgenti servono `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1; dalla cartella `packaging/arch` esegui `makepkg -si`.
+Per costruirlo dai sorgenti servono `base-devel`, Git, Rust/Cargo, GTK 3 e WebKitGTK 4.1. Dalla cartella del progetto esegui:
+
+```sh
+cd packaging/arch
+makepkg -si
+```
 
 Dopo la pubblicazione, la pipeline compila gli RPM e il pacchetto Arch e li allega alla release.
 
