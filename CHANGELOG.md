@@ -5,6 +5,7 @@
 - Aggiunti il pacchetto RPM per Fedora e openSUSE Tumbleweed e la PKGBUILD per Arch Linux e Manjaro.
 - Aggiunta una pipeline GitHub Actions che costruisce i pacchetti nativi e li allega alle release.
 - Aggiornata la documentazione per installazione, dipendenze e stato della licenza del progetto.
+- Verificate le build su Fedora, openSUSE Tumbleweed e Arch; ridotti i requisiti RPM e ripuliti gli asset dei pacchetti generati.
 
 ## 0.2.7
 
