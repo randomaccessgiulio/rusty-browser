@@ -5,6 +5,7 @@
 - Aggiunti il pacchetto RPM per Fedora e openSUSE Tumbleweed e la PKGBUILD per Arch Linux e Manjaro.
 - Aggiunta una pipeline GitHub Actions che costruisce i pacchetti `.deb` su Debian 13, gli RPM e il pacchetto Arch, poi li allega alle release.
 - La versione del pacchetto Debian viene letta da `Cargo.toml`, così resta allineata al programma.
+- La pipeline ignora i vecchi `.deb` presenti in `dist/` e carica soltanto il pacchetto della versione corrente.
 - Aggiornata la documentazione per installazione, dipendenze e stato della licenza del progetto.
 - Build verificate su Fedora, openSUSE Tumbleweed e Arch; ridotti i requisiti RPM e filtrati gli asset di debug nelle build automatiche.
 
