@@ -61,7 +61,7 @@ sudo apt install rustc cargo dpkg libwebkit2gtk-4.1-0 curl
 
 ## Debian e Ubuntu
 
-Scarica `rusty-browser_0.2.8_amd64.deb` dalla [pagina Releases](https://github.com/randomaccessgiulio/rusty-browser/releases/latest), poi esegui dalla cartella in cui hai salvato il file:
+Scarica `rusty-browser_0.2.8_amd64.deb` dalla [release 0.2.8](https://github.com/randomaccessgiulio/rusty-browser/releases/tag/v0.2.8), poi esegui dalla cartella in cui hai salvato il file:
 
 ```sh
 sudo apt install ./rusty-browser_0.2.8_amd64.deb
@@ -77,7 +77,7 @@ La pipeline crea il pacchetto in Debian 13. Può essere installato anche su dist
 
 ## Fedora, openSUSE, Arch e Manjaro
 
-Scarica il pacchetto della tua distribuzione dalla [release più recente](https://github.com/randomaccessgiulio/rusty-browser/releases/latest). Questi sono pacchetti indipendenti del progetto, non provengono dai repository ufficiali delle distribuzioni. La licenza del progetto è lasciata non specificata.
+Scarica il pacchetto della tua distribuzione dalla [release 0.2.8](https://github.com/randomaccessgiulio/rusty-browser/releases/tag/v0.2.8). Questi sono pacchetti indipendenti del progetto, non provengono dai repository ufficiali delle distribuzioni. La licenza del progetto è lasciata non specificata.
 
 ### Fedora
 
