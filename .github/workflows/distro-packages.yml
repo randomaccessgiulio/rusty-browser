@@ -31,6 +31,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.release.tag_name || inputs.source_ref }}
+      - name: Remove stale Debian package outputs
+        run: rm -f dist/rusty-browser_[0-9]*_amd64.deb
       - name: Build Debian package
         run: sh package-deb.sh
       - uses: actions/upload-artifact@v4
