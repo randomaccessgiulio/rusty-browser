@@ -20,6 +20,34 @@ const WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER: c_int = 0;
 const WEBKIT_HARDWARE_ACCELERATION_POLICY_ON_DEMAND: c_int = 0;
 const WEBKIT_MEMORY_LIMIT_MB: c_uint = 512;
 const GTK_STYLE_PROVIDER_PRIORITY_APPLICATION: c_uint = 600;
+const TRACKER_HOSTS: &[&str] = &[
+    "doubleclick.net",
+    "google-analytics.com",
+    "googletagmanager.com",
+    "googlesyndication.com",
+    "facebook.net",
+    "connect.facebook.net",
+    "analytics.twitter.com",
+    "ads-twitter.com",
+    "scorecardresearch.com",
+    "hotjar.com",
+    "mixpanel.com",
+    "segment.io",
+    "segment.com",
+    "amplitude.com",
+    "clarity.ms",
+    "adnxs.com",
+    "taboola.com",
+    "outbrain.com",
+    "quantserve.com",
+    "criteo.com",
+    "bat.bing.com",
+    "adsrvr.org",
+    "rubiconproject.com",
+    "pubmatic.com",
+    "demdex.net",
+    "tealiumiq.com",
+];
 
 #[link(name = "libgtk-3.so.0", modifiers = "+verbatim")]
 unsafe extern "C" {
@@ -50,8 +78,10 @@ unsafe extern "C" {
     fn gtk_label_new(text: *const c_char) -> *mut Widget;
     fn gtk_label_set_text(label: *mut Widget, text: *const c_char);
     fn gtk_label_set_xalign(label: *mut Widget, xalign: f32);
+    fn gtk_button_set_label(button: *mut Widget, label: *const c_char);
     fn gtk_widget_set_hexpand(widget: *mut Widget, expand: c_int);
     fn gtk_widget_set_vexpand(widget: *mut Widget, expand: c_int);
+    fn gtk_widget_set_sensitive(widget: *mut Widget, sensitive: c_int);
     fn gtk_widget_set_margin_start(widget: *mut Widget, margin: c_int);
     fn gtk_widget_set_margin_end(widget: *mut Widget, margin: c_int);
     fn gtk_widget_set_margin_top(widget: *mut Widget, margin: c_int);
@@ -97,6 +127,8 @@ unsafe extern "C" {
     fn webkit_web_view_can_go_forward(web_view: *mut Widget) -> c_int;
     fn webkit_web_view_go_forward(web_view: *mut Widget);
     fn webkit_web_view_reload(web_view: *mut Widget);
+    fn webkit_uri_request_get_uri(request: *mut c_void) -> *const c_char;
+    fn webkit_uri_request_set_uri(request: *mut c_void, uri: *const c_char);
     fn webkit_settings_set_enable_javascript(settings: *mut c_void, enabled: c_int);
     fn webkit_settings_set_enable_webgl(settings: *mut c_void, enabled: c_int);
     fn webkit_settings_set_enable_page_cache(settings: *mut c_void, enabled: c_int);
@@ -134,6 +166,12 @@ struct Ui {
     web_view: *mut Widget,
     status: *mut Widget,
     theme_selector: *mut Widget,
+    tracker_toggle: *mut Widget,
+    tracker_count: *mut Widget,
+    site_exception: *mut Widget,
+    tracker_protection_enabled: bool,
+    blocked_tracker_requests: u32,
+    allowed_sites: Vec<String>,
     css_provider: *mut c_void,
     screen: *mut c_void,
     custom_theme_active: bool,
@@ -177,7 +215,23 @@ pub(crate) fn run() -> Result<(), String> {
         let theme_tooltip = cstring("Tema dell'interfaccia");
         gtk_widget_set_tooltip_text(theme_selector, theme_tooltip.as_ptr());
 
-        for widget in [back, forward, reload, address, go, theme_selector] {
+        let tracker_toggle = button("Tracker ON", "Blocca o consenti i tracker conosciuti");
+        let tracker_count = gtk_label_new(cstring("Richieste: 0").as_ptr());
+        let tracker_count_tooltip = cstring("Richieste verso tracker bloccate nella pagina corrente");
+        gtk_widget_set_tooltip_text(tracker_count, tracker_count_tooltip.as_ptr());
+        let site_exception = button("Consenti sito", "Consenti i tracker per il sito corrente fino alla chiusura");
+
+        for widget in [
+            back,
+            forward,
+            reload,
+            address,
+            go,
+            theme_selector,
+            tracker_toggle,
+            tracker_count,
+            site_exception,
+        ] {
             gtk_box_pack_start(toolbar, widget, if widget == address { 1 } else { 0 }, 1, 0);
         }
         for (widget, width) in [
@@ -186,6 +240,9 @@ pub(crate) fn run() -> Result<(), String> {
             (reload, 34),
             (go, 48),
             (theme_selector, 96),
+            (tracker_toggle, 92),
+            (tracker_count, 88),
+            (site_exception, 112),
         ] {
             gtk_widget_set_size_request(widget, width, 28);
         }
@@ -250,6 +307,12 @@ pub(crate) fn run() -> Result<(), String> {
             web_view,
             status,
             theme_selector,
+            tracker_toggle,
+            tracker_count,
+            site_exception,
+            tracker_protection_enabled: true,
+            blocked_tracker_requests: 0,
+            allowed_sites: Vec::new(),
             css_provider,
             screen,
             custom_theme_active: false,
@@ -262,6 +325,18 @@ pub(crate) fn run() -> Result<(), String> {
         connect(back, "clicked", on_back as *const (), user_data);
         connect(forward, "clicked", on_forward as *const (), user_data);
         connect(reload, "clicked", on_reload as *const (), user_data);
+        connect(
+            tracker_toggle,
+            "clicked",
+            on_tracker_toggle as *const (),
+            user_data,
+        );
+        connect(
+            site_exception,
+            "clicked",
+            on_site_exception as *const (),
+            user_data,
+        );
         connect(
             theme_selector,
             "changed",
@@ -280,7 +355,14 @@ pub(crate) fn run() -> Result<(), String> {
             on_load_failed as *const (),
             user_data,
         );
+        connect(
+            web_view,
+            "resource-load-started",
+            on_resource_load_started as *const (),
+            user_data,
+        );
 
+        update_tracker_controls(&ui);
         gtk_widget_show_all(window);
         gtk_widget_grab_focus(address);
         gtk_main();
@@ -415,6 +497,156 @@ unsafe extern "C" fn on_reload(_widget: *mut Widget, user_data: *mut c_void) {
     webkit_web_view_reload(ui.web_view);
 }
 
+unsafe extern "C" fn on_tracker_toggle(_widget: *mut Widget, user_data: *mut c_void) {
+    let ui = &mut *user_data.cast::<Ui>();
+    ui.tracker_protection_enabled = !ui.tracker_protection_enabled;
+    update_tracker_controls(ui);
+    if ui.tracker_protection_enabled {
+        set_status(ui, "Blocco dei tracker attivato");
+    } else {
+        set_status(ui, "Blocco dei tracker disattivato");
+    }
+}
+
+unsafe extern "C" fn on_site_exception(_widget: *mut Widget, user_data: *mut c_void) {
+    let ui = &mut *user_data.cast::<Ui>();
+    let Some(host) = current_page_host(ui) else {
+        set_status(ui, "Apri prima un sito per modificare l'eccezione");
+        return;
+    };
+
+    if let Some(position) = ui.allowed_sites.iter().position(|site| site == &host) {
+        ui.allowed_sites.remove(position);
+        set_status(ui, &format!("Blocco tracker riattivato per {host}"));
+    } else {
+        ui.allowed_sites.push(host.clone());
+        set_status(ui, &format!("Tracker consentiti per {host} fino alla chiusura"));
+    }
+    update_tracker_controls(ui);
+}
+
+unsafe extern "C" fn on_resource_load_started(
+    web_view: *mut Widget,
+    _resource: *mut c_void,
+    request: *mut c_void,
+    user_data: *mut c_void,
+) {
+    let ui = &mut *user_data.cast::<Ui>();
+    if !ui.tracker_protection_enabled {
+        return;
+    }
+
+    let request_uri = webkit_uri_request_get_uri(request);
+    if request_uri.is_null() {
+        return;
+    }
+    let request_uri = CStr::from_ptr(request_uri).to_string_lossy().into_owned();
+    let Some(request_host) = host_from_uri(&request_uri) else {
+        return;
+    };
+
+    // Keep direct navigation to a tracker domain possible; filter its embedded
+    // requests instead. The request URI is still mutable at this signal.
+    let page_uri = webkit_web_view_get_uri(web_view);
+    let page_uri = if page_uri.is_null() {
+        String::new()
+    } else {
+        CStr::from_ptr(page_uri).to_string_lossy().into_owned()
+    };
+    if request_uri == page_uri {
+        return;
+    }
+
+    let page_host = host_from_uri(&page_uri);
+    if let Some(page_host) = page_host.as_deref() {
+        if ui.allowed_sites.iter().any(|site| site == page_host)
+            || host_matches_domain(&request_host, page_host)
+        {
+            return;
+        }
+    }
+    if !is_known_tracker_host(&request_host) {
+        return;
+    }
+
+    let blocked_uri = cstring("about:blank");
+    webkit_uri_request_set_uri(request, blocked_uri.as_ptr());
+    ui.blocked_tracker_requests = ui.blocked_tracker_requests.saturating_add(1);
+    update_tracker_controls(ui);
+    set_status(
+        ui,
+        &format!(
+            "Richieste tracker bloccate: {}",
+            ui.blocked_tracker_requests
+        ),
+    );
+}
+
+unsafe fn update_tracker_controls(ui: &Ui) {
+    let toggle_label = cstring(if ui.tracker_protection_enabled {
+        "Tracker ON"
+    } else {
+        "Tracker OFF"
+    });
+    gtk_button_set_label(ui.tracker_toggle, toggle_label.as_ptr());
+
+    let count_label = cstring(&format!("Richieste: {}", ui.blocked_tracker_requests));
+    gtk_label_set_text(ui.tracker_count, count_label.as_ptr());
+
+    let site_label = current_page_host(ui)
+        .map(|host| {
+            if ui.allowed_sites.iter().any(|site| site == &host) {
+                "Tracker consentiti"
+            } else {
+                "Consenti sito"
+            }
+        })
+        .unwrap_or("Consenti sito");
+    let site_label = cstring(site_label);
+    gtk_button_set_label(ui.site_exception, site_label.as_ptr());
+    gtk_widget_set_sensitive(
+        ui.site_exception,
+        if current_page_host(ui).is_some() { 1 } else { 0 },
+    );
+}
+
+unsafe fn current_page_host(ui: &Ui) -> Option<String> {
+    let uri = webkit_web_view_get_uri(ui.web_view);
+    if uri.is_null() {
+        return None;
+    }
+    host_from_uri(&CStr::from_ptr(uri).to_string_lossy())
+}
+
+fn host_from_uri(uri: &str) -> Option<String> {
+    let scheme_end = uri.find("://")?;
+    let authority = uri[scheme_end + 3..]
+        .split(['/', '?', '#'])
+        .next()?
+        .rsplit('@')
+        .next()?;
+    let host = if authority.starts_with('[') {
+        authority.strip_prefix('[')?.split(']').next()?
+    } else {
+        authority.split(':').next()?
+    };
+    let host = host.trim_end_matches('.').to_ascii_lowercase();
+    (!host.is_empty()).then_some(host)
+}
+
+fn host_matches_domain(host: &str, domain: &str) -> bool {
+    host == domain
+        || host
+            .strip_suffix(domain)
+            .is_some_and(|prefix| prefix.ends_with('.'))
+}
+
+fn is_known_tracker_host(host: &str) -> bool {
+    TRACKER_HOSTS
+        .iter()
+        .any(|domain| host_matches_domain(host, domain))
+}
+
 unsafe extern "C" fn on_theme_changed(_widget: *mut Widget, user_data: *mut c_void) {
     let ui = &mut *user_data.cast::<Ui>();
     match gtk_combo_box_get_active(ui.theme_selector) {
@@ -509,7 +741,11 @@ unsafe extern "C" fn on_load_changed(
         }
     }
     match load_event {
-        WEBKIT_LOAD_STARTED => set_status(ui, "Caricamento pagina…"),
+        WEBKIT_LOAD_STARTED => {
+            ui.blocked_tracker_requests = 0;
+            update_tracker_controls(ui);
+            set_status(ui, "Caricamento pagina…");
+        }
         WEBKIT_LOAD_FINISHED => {
             let page_title = webkit_web_view_get_title(web_view);
             if !page_title.is_null() {
@@ -517,10 +753,17 @@ unsafe extern "C" fn on_load_changed(
                 let title = cstring(&format!("{page_title} — Rusty Browser"));
                 gtk_window_set_title(ui.window, title.as_ptr());
             }
-            set_status(ui, "Pagina caricata");
+            set_status(
+                ui,
+                &format!(
+                "Pagina caricata — {} richieste tracker bloccate",
+                    ui.blocked_tracker_requests
+                ),
+            );
         }
         _ => {}
     }
+    update_tracker_controls(ui);
 }
 
 unsafe extern "C" fn on_load_failed(
