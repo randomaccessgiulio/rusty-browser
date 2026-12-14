@@ -1,5 +1,5 @@
 Name:           rusty-browser
-Version:        0.2.8
+Version:        0.2.9
 Release:        1%{?dist}
 Summary:        Minimal desktop web browser written in Rust
 License:        LicenseRef-Unknown
@@ -47,5 +47,5 @@ install -m 0644 CHANGELOG.md CREDITS.md \
 %doc %{_docdir}/%{name}/CREDITS.md
 
 %changelog
-* Sat Nov 14 2026 Giulio <itsgiuliooo@users.noreply.github.com> - 0.2.8-1
-- Add RPM package for Fedora and openSUSE Tumbleweed
+* Mon Dec 14 2026 Giulio <itsgiuliooo@users.noreply.github.com> - 0.2.9-1
+- Add built-in tracker blocking controls
