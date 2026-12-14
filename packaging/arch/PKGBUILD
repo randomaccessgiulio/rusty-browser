@@ -1,5 +1,5 @@
 pkgname=rusty-browser
-pkgver=0.2.8
+pkgver=0.2.9
 pkgrel=1
 pkgdesc='Minimal desktop web browser written in Rust with WebKitGTK'
 arch=('x86_64')
