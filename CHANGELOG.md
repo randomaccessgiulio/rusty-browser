@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.9
+
+- Aggiunto un blocco locale delle richieste verso domini tracker conosciuti, attivo per impostazione predefinita.
+- Aggiunto un interruttore per disattivare il blocco, un contatore delle richieste fermate per pagina e un'eccezione temporanea per il sito corrente.
+- La lista è inclusa nell'applicazione e non viene scaricata; eccezioni e contatori non sono salvati. Aggiornata la documentazione sui limiti: il blocco non copre il fingerprinting o il tracciamento di prima parte.
+
 ## 0.2.8
 
 - Aggiunti il pacchetto RPM per Fedora e openSUSE Tumbleweed e la PKGBUILD per Arch Linux e Manjaro.
