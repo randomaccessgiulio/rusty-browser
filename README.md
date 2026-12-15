@@ -33,7 +33,28 @@ Il selettore **Sistema / Chiaro / Scuro** si trova nella barra superiore. **Sist
 
 Ogni avvio crea una sessione WebKit temporanea. Cookie, accessi, archiviazione dei siti e cache restano disponibili mentre il browser è aperto, poi vengono scartati. Rusty Browser non registra una cronologia di navigazione e annulla i download invece di salvare file. Per questo dovrai accedere di nuovo ai siti a ogni avvio.
 
-Il blocco tracker confronta le richieste con un elenco incluso nel programma: non scarica liste e non invia telemetria. Il contatore mostra le richieste bloccate nella pagina corrente; l'eccezione per il sito aperto dura soltanto fino alla chiusura. La lista è limitata e non impedisce il fingerprinting, la raccolta dell'indirizzo IP o il tracciamento effettuato direttamente dal sito visitato.
+Il blocco tracker usa un elenco incluso nel programma e, se presente, legge anche una lista facoltativa da `trackers.txt` all'avvio. Non scarica liste e non invia telemetria. Il contatore mostra le richieste bloccate nella pagina corrente; l'eccezione per il sito aperto dura soltanto fino alla chiusura. La lista è limitata e non impedisce il fingerprinting, la raccolta dell'indirizzo IP o il tracciamento effettuato direttamente dal sito visitato.
+
+### Personalizzare la blocklist
+
+Il file facoltativo si trova in `$XDG_CONFIG_HOME/rusty-browser/trackers.txt`, se `XDG_CONFIG_HOME` è un percorso assoluto; altrimenti Rusty cerca `~/.config/rusty-browser/trackers.txt`. Se il file manca, resta attivo l'elenco integrato e la barra di stato mostra il percorso da creare. Rusty non crea né modifica questo file. Le modifiche vengono lette al prossimo avvio.
+
+Scrivi un dominio per riga. `#` avvia un commento; una riga che inizia con `!` esclude un dominio dall'elenco integrato. La regola più specifica prevale e, per lo stesso dominio, vale l'ultima riga. Sono accettati nomi di dominio ASCII senza schema, porta o wildcard; le righe non valide vengono ignorate.
+
+```text
+# Blocca un tracker aggiuntivo e i suoi sottodomini
+telemetry.example.net
+
+# Escludi questo tracker dall'elenco integrato
+!metrics.example.org
+```
+
+Per creare il file nella posizione predefinita:
+
+```sh
+mkdir -p ~/.config/rusty-browser
+nano ~/.config/rusty-browser/trackers.txt
+```
 
 Questa impostazione riguarda i dati locali di Rusty Browser: non può cancellare l'attività già registrata dai siti web, dai servizi in cui accedi, dalla rete o dal provider internet. I dati persistenti lasciati da versioni precedenti di WebKitGTK non vengono rimossi automaticamente.
 
@@ -54,6 +75,7 @@ Il pacchetto Debian dichiara le dipendenze runtime; `apt` le risolve automaticam
 - `dpkg-deb` per generare il pacchetto Debian.
 - Le librerie runtime WebKitGTK/GTK sopra indicate.
 - Nessuna crate Rust esterna: il progetto collega le librerie WebKitGTK e GTK presenti nel sistema.
+- Una blocklist personalizzata è facoltativa e usa un semplice file di testo nella cartella di configurazione utente.
 
 Su Ubuntu, se gli strumenti non sono già installati:
 
