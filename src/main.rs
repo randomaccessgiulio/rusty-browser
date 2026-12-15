@@ -1,4 +1,5 @@
 mod gui;
+mod tracker_rules;
 
 use std::io::{self, Write};
 use std::process::Command;
