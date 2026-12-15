@@ -1,5 +1,10 @@
 # Changelog
 
+## Non rilasciato
+
+- La blocklist tracker può essere personalizzata con `trackers.txt` nella cartella di configurazione utente; righe `!dominio` escludono regole integrate e le modifiche non vengono scaricate né sincronizzate.
+- Rafforzata la gestione FFI GTK/WebKit: callback con firme C tipizzate, controlli per puntatori nulli, rilascio automatico dei riferimenti GObject e lint che richiede blocchi `unsafe` espliciti.
+
 ## 0.2.9
 
 - Aggiunto un blocco locale delle richieste verso domini tracker conosciuti, attivo per impostazione predefinita.
