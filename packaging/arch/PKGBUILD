@@ -1,11 +1,13 @@
-pkgname=rusty-browser
-pkgver=0.2.9
+pkgname=haumea-browser
+pkgver=0.3.0
 pkgrel=1
 pkgdesc='Minimal desktop web browser written in Rust with WebKitGTK'
 arch=('x86_64')
 options=('!debug')
-url='https://github.com/randomaccessgiulio/rusty-browser'
+url='https://github.com/randomaccessgiulio/haumea-browser'
 license=('unknown')
+provides=('rusty-browser')
+conflicts=('rusty-browser')
 depends=('curl' 'gtk3' 'webkit2gtk-4.1')
 makedepends=('git' 'rust')
 source=("${pkgname}::git+${url}.git#tag=v${pkgver}")
@@ -18,14 +20,12 @@ build() {
 
 package() {
     cd "$srcdir/$pkgname"
-    install -Dm755 target/release/rusty-browser \
-        "$pkgdir/usr/bin/rusty-browser"
-    install -Dm644 packaging/rusty-browser.desktop \
-        "$pkgdir/usr/share/applications/rusty-browser.desktop"
-    install -Dm644 assets/rusty-browser.svg \
-        "$pkgdir/usr/share/icons/hicolor/scalable/apps/rusty-browser.svg"
-    install -Dm644 assets/rusty-browser.png \
-        "$pkgdir/usr/share/icons/hicolor/512x512/apps/rusty-browser.png"
+    install -Dm755 target/release/haumea-browser \
+        "$pkgdir/usr/bin/haumea-browser"
+    install -Dm644 packaging/haumea-browser.desktop \
+        "$pkgdir/usr/share/applications/haumea-browser.desktop"
+    install -Dm644 assets/haumea-browser.svg \
+        "$pkgdir/usr/share/icons/hicolor/scalable/apps/haumea-browser.svg"
     install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
     install -m644 CHANGELOG.md CREDITS.md "$pkgdir/usr/share/doc/$pkgname/"
 }
