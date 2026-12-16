@@ -1,4 +1,4 @@
-# Crediti
+# Crediti di Haumea Browser
 
 - **Giulio (@itsgiuliooo)** — ideazione del progetto, requisiti e direzione.
 - **ChatGPT** — supporto alla progettazione, allo sviluppo Rust, all'icona e alla documentazione.
