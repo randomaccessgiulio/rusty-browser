@@ -2,7 +2,7 @@
 set -eu
 
 project_dir=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
-project_name=rusty-browser
+project_name=haumea-browser
 package_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$project_dir/Cargo.toml" | head -n 1)
 if [ -z "$package_version" ]; then
     echo "Impossibile leggere la versione da Cargo.toml" >&2
@@ -24,7 +24,7 @@ tar -czf "$build_root/SOURCES/${project_name}-${package_version}.tar.gz" \
 
 rpmbuild -ba \
     --define "_topdir $build_root" \
-    "$project_dir/packaging/rpm/rusty-browser.spec"
+    "$project_dir/packaging/rpm/haumea-browser.spec"
 
 mkdir -p "$project_dir/dist"
 find "$build_root/RPMS" -type f -name "${project_name}-${package_version}-*.rpm" -exec cp -f {} "$project_dir/dist/" \;
