@@ -33,7 +33,7 @@ const DEFAULT_TRACKER_DOMAINS: &[&str] = &[
     "tealiumiq.com",
 ];
 
-/// Tracker rules built into Rusty Browser plus optional per-user overrides.
+/// Tracker rules built into Haumea Browser plus optional per-user overrides.
 ///
 /// Local rules are read once at startup from `trackers.txt`. A line containing
 /// a domain adds a block rule; prefixing it with `!` exempts that domain from
@@ -162,19 +162,18 @@ impl TrackerRules {
 }
 
 fn config_file_path() -> Option<PathBuf> {
-    if let Some(config_home) = env::var_os("XDG_CONFIG_HOME") {
-        let config_home = PathBuf::from(config_home);
-        if config_home.is_absolute() {
-            return Some(config_home.join("rusty-browser").join("trackers.txt"));
-        }
-    }
+    let config_home = env::var_os("XDG_CONFIG_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))?;
 
-    env::var_os("HOME").map(|home| {
-        PathBuf::from(home)
-            .join(".config")
-            .join("rusty-browser")
-            .join("trackers.txt")
-    })
+    let current = config_home.join("haumea-browser").join("trackers.txt");
+    let legacy = config_home.join("rusty-browser").join("trackers.txt");
+    if current.exists() || !legacy.exists() {
+        Some(current)
+    } else {
+        Some(legacy)
+    }
 }
 
 fn normalize_domain(domain: &str) -> Option<String> {
