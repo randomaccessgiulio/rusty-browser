@@ -1,9 +1,12 @@
 # Changelog
 
-## Non rilasciato
+## 0.3.0 (2026-12-16)
 
-- La blocklist tracker può essere personalizzata con `trackers.txt` nella cartella di configurazione utente; righe `!dominio` escludono regole integrate e le modifiche non vengono scaricate né sincronizzate.
-- Rafforzata la gestione FFI GTK/WebKit: callback con firme C tipizzate, controlli per puntatori nulli, rilascio automatico dei riferimenti GObject e lint che richiede blocchi `unsafe` espliciti.
+- Rinominato il progetto da Rusty Browser a Haumea Browser: comando, nome nel menu, icona e pacchetti ora usano il nuovo nome.
+- I pacchetti Debian, RPM e Arch dichiarano la sostituzione del vecchio pacchetto Rusty Browser.
+- Conservata la blocklist esistente: se manca il nuovo file di configurazione, viene letta la vecchia `rusty-browser/trackers.txt` senza copiarla o modificarla.
+- Aggiunta la personalizzazione locale della blocklist con righe `!dominio` per escludere regole integrate; le modifiche non vengono scaricate né sincronizzate.
+- Rafforzata la gestione FFI GTK/WebKit con callback tipizzate, controlli per puntatori nulli, rilascio automatico dei riferimenti GObject e lint che richiede blocchi `unsafe` espliciti.
 
 ## 0.2.9
 
