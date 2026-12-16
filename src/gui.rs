@@ -244,9 +244,9 @@ pub(crate) fn run() -> Result<(), String> {
         }
 
         let window = require_widget(gtk_window_new(GTK_WINDOW_TOPLEVEL), "finestra")?;
-        let title = cstring("Rusty Browser");
+        let title = cstring("Haumea Browser");
         gtk_window_set_title(window, title.as_ptr());
-        let icon_name = cstring("rusty-browser");
+        let icon_name = cstring("haumea-browser");
         gtk_window_set_icon_name(window, icon_name.as_ptr());
         gtk_window_set_default_size(window, 1200, 820);
         gtk_window_set_position(window, 1);
@@ -955,7 +955,7 @@ unsafe extern "C" fn on_load_changed(
                 let page_title = webkit_web_view_get_title(web_view);
                 if !page_title.is_null() {
                     let page_title = CStr::from_ptr(page_title).to_string_lossy();
-                    let title = cstring(&format!("{page_title} — Rusty Browser"));
+                    let title = cstring(&format!("{page_title} — Haumea Browser"));
                     gtk_window_set_title(ui.window, title.as_ptr());
                 }
                 set_status(
