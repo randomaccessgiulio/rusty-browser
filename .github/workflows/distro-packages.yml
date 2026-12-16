@@ -8,7 +8,7 @@ on:
       release_tag:
         description: Existing release tag to receive the packages
         required: true
-        default: v0.2.9
+        default: v0.3.0
       source_ref:
         description: Source revision to build
         required: true
@@ -32,13 +32,13 @@ jobs:
         with:
           ref: ${{ github.event.release.tag_name || inputs.source_ref }}
       - name: Remove stale Debian package outputs
-        run: rm -f dist/rusty-browser_[0-9]*_amd64.deb
+        run: rm -f dist/haumea-browser_[0-9]*_amd64.deb
       - name: Build Debian package
         run: sh package-deb.sh
       - uses: actions/upload-artifact@v4
         with:
           name: distro-deb-debian
-          path: dist/rusty-browser_[0-9]*_amd64.deb
+          path: dist/haumea-browser_[0-9]*_amd64.deb
           if-no-files-found: error
 
   rpm-fedora:
@@ -56,7 +56,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: distro-rpm-fedora
-          path: dist/rusty-browser-[0-9]*.rpm
+          path: dist/haumea-browser-[0-9]*.rpm
           if-no-files-found: error
 
   rpm-opensuse:
@@ -74,7 +74,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: distro-rpm-opensuse
-          path: dist/rusty-browser-[0-9]*.rpm
+          path: dist/haumea-browser-[0-9]*.rpm
           if-no-files-found: error
 
   arch-package:
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: distro-package-arch
-          path: dist/rusty-browser-[0-9]*.pkg.tar.zst
+          path: dist/haumea-browser-[0-9]*.pkg.tar.zst
           if-no-files-found: error
 
   attach-release-assets:
