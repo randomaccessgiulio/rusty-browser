@@ -7,7 +7,7 @@ use std::process::Command;
 const MAX_DOWNLOAD_BYTES: &str = "5242880";
 const MAX_VISIBLE_CHARS: usize = 30_000;
 const MAX_LINKS: usize = 250;
-const META_MARKER: &[u8] = b"\n__RUSTY_BROWSER_META__";
+const META_MARKER: &[u8] = b"\n__HAUMEA_BROWSER_META__";
 
 #[derive(Clone, Debug)]
 pub(crate) struct Link {
@@ -36,7 +36,7 @@ fn main() {
         .any(|argument| argument == "--help" || argument == "-h")
     {
         println!(
-            "Rusty Browser\n\nUso: rusty-browser [--text]\n\nSenza opzioni apre la finestra grafica. --text avvia la versione testuale."
+            "Haumea Browser\n\nUso: haumea-browser [--text]\n\nSenza opzioni apre la finestra grafica. --text avvia la versione testuale."
         );
         return;
     }
@@ -46,19 +46,19 @@ fn main() {
     }
     if let Err(error) = gui::run() {
         eprintln!("Impossibile avviare la finestra grafica: {error}");
-        eprintln!("Puoi usare la modalità testuale con: rusty-browser --text");
+        eprintln!("Puoi usare la modalità testuale con: haumea-browser --text");
     }
 }
 
 fn run_text_browser() {
-    println!("Rusty Browser — browser web testuale in Rust");
+    println!("Haumea Browser — browser web testuale in Rust");
     println!("Inserisci un indirizzo, una ricerca o ? per i comandi.\n");
 
     let mut browser = Browser::default();
     let stdin = io::stdin();
 
     loop {
-        print!("rusty> ");
+        print!("haumea> ");
         if io::stdout().flush().is_err() {
             break;
         }
@@ -251,9 +251,9 @@ pub(crate) fn fetch_page(url: &str) -> Result<Page, String> {
             "--max-filesize",
             MAX_DOWNLOAD_BYTES,
             "--user-agent",
-            "RustyBrowser/0.1 (text browser)",
+            "HaumeaBrowser/0.3.0 (text browser)",
             "--write-out",
-            "\n__RUSTY_BROWSER_META__%{url_effective}\n%{http_code}\n%{content_type}",
+            "\n__HAUMEA_BROWSER_META__%{url_effective}\n%{http_code}\n%{content_type}",
             url,
         ])
         .output()
