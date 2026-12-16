@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Haumea Browser
+Comment=Browser in Rust con WebKitGTK
+Exec=haumea-browser
+Icon=haumea-browser
+Terminal=false
+Categories=Network;WebBrowser;
+StartupNotify=true
